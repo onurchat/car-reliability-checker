@@ -11,6 +11,7 @@ A web app that helps used-car buyers in the Netherlands see which defects a car 
 - Existing apps look up a single licence plate. This app compares models.
 - It is a solo portfolio project for summer 2027 internship applications.
 - Target: a solid first version by mid-February 2027.
+- Version 1 covers 5 models. Later versions add more, up to every model with enough cars for a reliable rate.
 
 ## How I work
 
@@ -55,6 +56,17 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 | Yaris, Polo, Corsa, Fiesta and Clio   | Similar small hatchbacks, so easier to compare       |
 | PostgreSQL for storage                | Fits the databases course, and is common in industry |
 | Separate scripts for cars and defects | Easier to test. Can be combined later                |
+
+### Names per model
+
+| Model | `merk`    | Names I keep                                  | Names I leave out, and why                                                                        |
+| ----- | ------    | ------------                                  | --------------------------                                                                        |
+| Yaris | TOYOTA    | TOYOTA YARIS, YARIS, TOYOTA YARIS HYBRID      | TOYOTA YARIS CROSS, TOYOTA YARIS VERSO because different car size                                 |
+| Polo  | VOLKSWAGEN| POLO                                          |  ID. POLO 155KW, POLO 44 KW  because different model                                              |
+| Corsa | OPEL      | CORSA, CORSA-E, CORSA-C, CORSA-B              |  CORSA X1.4SZ, CORSA 1.2 S because too few cars                                                   |
+| Fiesta| FORD      | FIESTA                                        |  FIESTA 1100 L, FIESTA 1.25I   because too few cars                                               |
+| Clio  | RENAULT   | CLIO, CLIO E-TECH HYBRID, CLIO (E-TECH HYBRID)| CLIO 16V, CLIO RL   because too few cars                                                          |
+
 
 ## Status
 
