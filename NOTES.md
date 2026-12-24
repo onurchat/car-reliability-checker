@@ -45,12 +45,14 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 
 - One row is one type of defect, not one inspection. Plate `01NRXT` has 8 rows from 3 dates.
 - A car with no rows may simply have no recorded defects.
+- The API returns at most 1000 rows by default, without a warning. Set `$limit` higher and check the row count. The descriptions dataset has 1003 rows.
 
 ## Decisions
 
 | Decision                              | Why                                                  |
 | ------------------------------------- | ---------------------------------------------------- |
 | Start with 5 popular models           | Keeps the first version small                        |
+| Yaris, Polo, Corsa, Fiesta and Clio   | Similar small hatchbacks, so easier to compare       |
 | PostgreSQL for storage                | Fits the databases course, and is common in industry |
 | Separate scripts for cars and defects | Easier to test. Can be combined later                |
 
@@ -59,19 +61,17 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 - [x] Repo, README, `.gitignore` and `CLAUDE.md`
 - [x] `fetch_cars.py` prints 5 Toyota Yaris plates with their registration dates
 - [x] `fetch_defects.py` prints the defect codes for one plate
+- [x] `fetch_descriptions.py` downloads all descriptions once and prints the date and description for all 8 defects of `01NRXT`
 
 ## Next steps
 
-1. Print the description for defect code `361`.
-2. Print the date and description for all 8 defects of `01NRXT`. Download the descriptions once instead of once per defect.
-3. Download data for 5 popular models.
-4. Install PostgreSQL, design the tables and load the data.
-5. Write the query for the top 5 defects by model and age.
-6. Show the result on a simple web page.
-7. Later: comparison page, tests, live link, ML model that predicts likely defects.
+1. Download data for the 5 models. First check how `handelsbenaming` is written for each one.
+2. Install PostgreSQL, design the tables and load the data.
+3. Write the query for the top 5 defects by model and age.
+4. Show the result on a simple web page.
+5. Later: comparison page, tests, live link, ML model that predicts likely defects.
 
 ## Open questions
 
 - How far back does the defects data go? The earliest date seen so far is January 2024.
-- Which 5 models should I start with?
 - How do I compare models fairly when some are older or more common than others?
