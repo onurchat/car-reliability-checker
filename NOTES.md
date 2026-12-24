@@ -1,0 +1,77 @@
+# Project notes: Car Reliability Checker
+
+Read this first in every new chat. Update "Status" and "Next steps" at the end of each session.
+
+Last updated: 24 December 2026
+
+## Goal
+
+A web app that helps used-car buyers in the Netherlands see which defects a car model most often has at its APK inspection, compared with similar cars.
+
+- Existing apps look up a single licence plate. This app compares models.
+- It is a solo portfolio project for summer 2027 internship applications.
+- Target: a solid first version by mid-February 2027.
+
+## How I work
+
+- I'm a second-year CSE student and want to understand every line of code.
+- Give a hint first, and full code only when I ask.
+- I write the database tables and main queries myself.
+- I commit and push myself.
+
+## Setup
+
+- Windows 11, VS Code, Git, Python 3.14 in `.venv`
+- Claude Code in the VS Code terminal: manual mode, Learning style
+- Repo: https://github.com/onurchat/car-reliability-checker
+- Run a script: `python fetch_cars.py`, with `(.venv)` showing in the terminal
+
+## Data (RDW Open Data, no API key needed)
+
+Base address: `https://opendata.rdw.nl/resource/<id>.json`
+
+| Dataset               | Id          | Fields I need                                                                                            |
+| --------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| Cars                  | `m9d7-ebf2` | `kenteken`, `merk`, `handelsbenaming`, `datum_eerste_toelating`                                          |
+| Defects found per car | `a34c-vvps` | `kenteken`, `gebrek_identificatie`, `meld_datum_door_keuringsinstantie`, `aantal_gebreken_geconstateerd` |
+| Defect descriptions   | `hx2c-gt7k` | `gebrek_identificatie`, `gebrek_omschrijving` (Dutch)                                                    |
+
+- Cars and defects join on `kenteken`.
+- Defects and descriptions join on `gebrek_identificatie`.
+- Dates are text in the form `YYYYMMDD`, for example `20030212`.
+- Plates are in capitals without dashes, for example `01NRXT`.
+
+### Things to remember
+
+- One row is one type of defect, not one inspection. Plate `01NRXT` has 8 rows from 3 dates.
+- A car with no rows may simply have no recorded defects.
+
+## Decisions
+
+| Decision                              | Why                                                  |
+| ------------------------------------- | ---------------------------------------------------- |
+| Start with 5 popular models           | Keeps the first version small                        |
+| PostgreSQL for storage                | Fits the databases course, and is common in industry |
+| Separate scripts for cars and defects | Easier to test. Can be combined later                |
+
+## Status
+
+- [x] Repo, README, `.gitignore` and `CLAUDE.md`
+- [x] `fetch_cars.py` prints 5 Toyota Yaris plates with their registration dates
+- [x] `fetch_defects.py` prints the defect codes for one plate
+
+## Next steps
+
+1. Print the description for defect code `361`.
+2. Print the date and description for all 8 defects of `01NRXT`. Download the descriptions once instead of once per defect.
+3. Download data for 5 popular models.
+4. Install PostgreSQL, design the tables and load the data.
+5. Write the query for the top 5 defects by model and age.
+6. Show the result on a simple web page.
+7. Later: comparison page, tests, live link, ML model that predicts likely defects.
+
+## Open questions
+
+- How far back does the defects data go? The earliest date seen so far is January 2024.
+- Which 5 models should I start with?
+- How do I compare models fairly when some are older or more common than others?
