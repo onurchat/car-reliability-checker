@@ -1,3 +1,6 @@
+import csv
+from pathlib import Path
+
 import requests
 
 url = "https://opendata.rdw.nl/resource/m9d7-ebf2.json"
@@ -9,7 +12,12 @@ params = {
 
 response = requests.get(url, params=params, timeout=30)
 response.raise_for_status()
+cars = response.json()
 
-print(len(response.json()))
-#for car in response.json():
-    #print(car["kenteken"], car["datum_eerste_toelating"], car["handelsbenaming"])
+print(len(cars))
+
+Path("data").mkdir(exist_ok=True)
+with open("data/yaris_cars.csv", "w", newline="", encoding="utf-8") as file:
+    writer = csv.DictWriter(file, fieldnames=["kenteken", "datum_eerste_toelating", "handelsbenaming"])
+    writer.writeheader()
+    writer.writerows(cars)
