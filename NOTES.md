@@ -47,6 +47,7 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 - One row is one type of defect, not one inspection. Plate `01NRXT` has 8 rows from 3 dates.
 - A car with no rows may simply have no recorded defects.
 - The API returns at most 1000 rows by default, without a warning. Set `$limit` higher and check the row count. The descriptions dataset has 1003 rows.
+- `$where` is part of the URL, so all plates don't fit in one request. That is why I send them in batches.
 
 ## Decisions
 
@@ -72,15 +73,16 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 
 - [x] Repo, README, `.gitignore` and `CLAUDE.md`
 - [x] `check_names.py` counts the cars per `handelsbenaming` for one model
-- [x] `fetch_cars.py` downloads all 206,408 Yaris cars (plate, date and name) and prints the count. Nothing is saved yet
+- [x] `fetch_cars.py` downloads all Yaris cars (plate, date and name) and saves them to `data/yaris_cars.csv` (206,436 cars on 25 December 2026). `data/` is in `.gitignore`
 - [x] `fetch_defects.py` prints the defect codes for one plate
 - [x] `fetch_descriptions.py` downloads all descriptions once and prints the date and description for all 8 defects of `01NRXT`
+- [x] `fetch_model_defects.py` reads the plates from the CSV and prints the defects for the first 5 cars, using one request. Nothing is saved yet
 
 ## Next steps
 
 1. Download data for the 5 models, starting with the Yaris:
-   - Add `data/` to `.gitignore`, then save the cars to `data/yaris_cars.csv` with Python's `csv` module.
-   - Get the defects for all these cars without one request per plate.
+   - In `fetch_model_defects.py`, loop over the plates in batches of 300. Test with 3 batches first and time them.
+   - Run it for all plates (about 690 requests) and save the rows to `data/yaris_defects.csv`.
    - Do the same for the other 4 models.
 2. Install PostgreSQL, design the tables and load the data.
 3. Write the query for the top 5 defects by model and age.
