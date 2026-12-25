@@ -2,7 +2,7 @@
 
 Read this first in every new chat. Update "Status" and "Next steps" at the end of each session.
 
-Last updated: 24 December 2026
+Last updated: 25 December 2026
 
 ## Goal
 
@@ -71,13 +71,17 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 ## Status
 
 - [x] Repo, README, `.gitignore` and `CLAUDE.md`
-- [x] `fetch_cars.py` prints 5 Toyota Yaris plates with their registration dates
+- [x] `check_names.py` counts the cars per `handelsbenaming` for one model
+- [x] `fetch_cars.py` downloads all 206,408 Yaris cars (plate, date and name) and prints the count. Nothing is saved yet
 - [x] `fetch_defects.py` prints the defect codes for one plate
 - [x] `fetch_descriptions.py` downloads all descriptions once and prints the date and description for all 8 defects of `01NRXT`
 
 ## Next steps
 
-1. Download data for the 5 models. First check how `handelsbenaming` is written for each one.
+1. Download data for the 5 models, starting with the Yaris:
+   - Add `data/` to `.gitignore`, then save the cars to `data/yaris_cars.csv` with Python's `csv` module.
+   - Get the defects for all these cars without one request per plate.
+   - Do the same for the other 4 models.
 2. Install PostgreSQL, design the tables and load the data.
 3. Write the query for the top 5 defects by model and age.
 4. Show the result on a simple web page.
