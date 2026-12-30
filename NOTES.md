@@ -2,7 +2,7 @@
 
 Read this first in every new chat. Update "Status" and "Next steps" at the end of each session.
 
-Last updated: 25 December 2026
+Last updated: 30 December 2026
 
 ## Goal
 
@@ -76,13 +76,13 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 - [x] `fetch_cars.py` downloads all Yaris cars (plate, date and name) and saves them to `data/yaris_cars.csv` (206,436 cars on 25 December 2026). `data/` is in `.gitignore`
 - [x] `fetch_defects.py` prints the defect codes for one plate
 - [x] `fetch_descriptions.py` downloads all descriptions once and prints the date and description for all 8 defects of `01NRXT`
-- [x] `fetch_model_defects.py` reads the plates from the CSV and prints the defects for the first 5 cars, using one request. Nothing is saved yet
+- [x] `fetch_model_defects.py` reads the plates from the CSV and fetches the defects in batches of 300. Tested with 3 batches: 2602 rows in 1.6 seconds. Nothing is saved yet
 
 ## Next steps
 
 1. Download data for the 5 models, starting with the Yaris:
-   - In `fetch_model_defects.py`, loop over the plates in batches of 300. Test with 3 batches first and time them.
-   - Run it for all plates (about 690 requests) and save the rows to `data/yaris_defects.csv`.
+   - In `fetch_model_defects.py`, write each batch to `data/yaris_defects.csv` as it arrives, so a failed request doesn't lose the earlier batches. Test with 3 batches first: the file should have 2603 lines (2602 rows plus the header).
+   - Run it for all plates (689 requests, estimated 6 to 7 minutes and very roughly 600,000 rows).
    - Do the same for the other 4 models.
 2. Install PostgreSQL, design the tables and load the data.
 3. Write the query for the top 5 defects by model and age.
