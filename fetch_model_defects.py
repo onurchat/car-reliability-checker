@@ -3,7 +3,11 @@ import csv
 import requests
 from time import perf_counter
 
-with open("data/yaris_cars.csv", "r", newline="", encoding="utf-8") as file:
+#---------- Variables to change for each brand/model: ----------
+model = "clio"
+#---------------------------------------------------------------
+
+with open(f"data/{model}_cars.csv", "r", newline="", encoding="utf-8") as file:
     plates = [row["kenteken"] for row in csv.DictReader(file)]
 
 url = "https://opendata.rdw.nl/resource/a34c-vvps.json"
@@ -11,7 +15,7 @@ url = "https://opendata.rdw.nl/resource/a34c-vvps.json"
 n_of_defects = 0
 timer_start = perf_counter()
 
-with open("data/yaris_defects.csv", "w", newline="", encoding="utf-8") as file:
+with open(f"data/{model}_defects.csv", "w", newline="", encoding="utf-8") as file:
     writer = csv.DictWriter(file, fieldnames=["kenteken", "meld_datum_door_keuringsinstantie", "gebrek_identificatie", "aantal_gebreken_geconstateerd"])
     writer.writeheader()
 
