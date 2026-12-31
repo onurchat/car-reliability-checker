@@ -2,7 +2,7 @@
 
 Read this first in every new chat. Update "Status" and "Next steps" at the end of each session.
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 ## Goal
 
@@ -48,6 +48,11 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 - A car with no rows may simply have no recorded defects.
 - The API returns at most 1000 rows by default, without a warning. Set `$limit` higher and check the row count. The descriptions dataset has 1003 rows.
 - `$where` is part of the URL, so all plates don't fit in one request. That is why I send them in batches.
+- The defects data for the 5 models starts on 2 January 2024, so there are about 3 years of history.
+- 337 of the 1,009,357 cars have no first registration date, so their age is unknown. In the CSV the date is an empty string, which has to become `NULL` in PostgreSQL.
+- 17,977 defect rows are exact copies of another row. Possibly two inspections on the same day, not checked yet. Don't delete them before finding out why.
+- The share of cars with a defect row is not a defect rate. The dataset doesn't show cars that were inspected without defects.
+- The CSV files don't contain the model. It is only in the filename.
 
 ## Decisions
 
@@ -57,6 +62,7 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 | Yaris, Polo, Corsa, Fiesta and Clio   | Similar small hatchbacks, so easier to compare       |
 | PostgreSQL for storage                | Fits the databases course, and is common in industry |
 | Separate scripts for cars and defects | Easier to test. Can be combined later                |
+| Download ahead, refresh on a schedule | The website only reads my database, so pages are fast and work when RDW is down. By hand for version 1, automated later |
 
 ### Names per model
 
@@ -73,23 +79,33 @@ Base address: `https://opendata.rdw.nl/resource/<id>.json`
 
 - [x] Repo, README, `.gitignore` and `CLAUDE.md`
 - [x] `check_names.py` counts the cars per `handelsbenaming` for one model
-- [x] `fetch_cars.py` downloads all Yaris cars (plate, date and name) and saves them to `data/yaris_cars.csv` (206,436 cars on 25 December 2026). `data/` is in `.gitignore`
+- [x] `fetch_cars.py` downloads all cars of one model (plate, date and name) and saves them to `data/<model>_cars.csv`. Set `brand`, `model_names` and `file_name` at the top. `data/` is in `.gitignore`
 - [x] `fetch_defects.py` prints the defect codes for one plate
 - [x] `fetch_descriptions.py` downloads all descriptions once and prints the date and description for all 8 defects of `01NRXT`
-- [x] `fetch_model_defects.py` reads the plates from the CSV and fetches the defects in batches of 300. Tested with 3 batches: 2602 rows in 1.6 seconds. Nothing is saved yet
+- [x] `fetch_model_defects.py` reads the plates from the cars CSV, fetches the defects in batches of 300 and saves each batch to `data/<model>_defects.csv`. Set `model` at the top. Takes 4 to 7 minutes per model
+- [x] Downloaded cars and defects for all 5 models on 31 December 2026, and checked the files:
+
+| Model  | Cars      | Defect rows |
+| ------ | --------- | ----------- |
+| Yaris  | 206,505   | 392,338     |
+| Polo   | 287,866   | 720,278     |
+| Corsa  | 182,358   | 479,999     |
+| Fiesta | 165,438   | 417,818     |
+| Clio   | 167,190   | 406,681     |
+| Total  | 1,009,357 | 2,417,114   |
 
 ## Next steps
 
-1. Download data for the 5 models, starting with the Yaris:
-   - In `fetch_model_defects.py`, write each batch to `data/yaris_defects.csv` as it arrives, so a failed request doesn't lose the earlier batches. Test with 3 batches first: the file should have 2603 lines (2602 rows plus the header).
-   - Run it for all plates (689 requests, estimated 6 to 7 minutes and very roughly 600,000 rows).
-   - Do the same for the other 4 models.
-2. Install PostgreSQL, design the tables and load the data.
+1. Design the tables on paper: cars, defects found and defect descriptions.
+   - Which column or columns identify exactly one row in each table? Defects is the hard one, because of the repeated rows.
+   - Find out why those rows repeat.
+   - The cars table needs a model column.
+2. Install PostgreSQL, create the tables and load the data. The descriptions aren't saved to a file yet.
 3. Write the query for the top 5 defects by model and age.
 4. Show the result on a simple web page.
-5. Later: comparison page, tests, live link, ML model that predicts likely defects.
+5. Later: comparison page, tests, live link, scheduled data refresh, ML model that predicts likely defects.
 
 ## Open questions
 
-- How far back does the defects data go? The earliest date seen so far is January 2024.
 - How do I compare models fairly when some are older or more common than others?
+- Can I find out how many cars were inspected, including those without defects? I need that for a real defect rate.
